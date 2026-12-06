@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import AboutSection from './components/AboutSection';
+import CaseStudyView from './components/CaseStudyView';
+import ContactSection from './components/ContactSection';
 import CookieBanner from './components/CookieBanner';
 import CtaBand from './components/CtaBand';
 import Footer from './components/Footer';
@@ -28,7 +31,21 @@ function readStoredArray(key) {
   }
 }
 
+function parseRouteFromHash() {
+  const hash = window.location.hash || '';
+  if (hash.startsWith('#case-study/')) {
+    const slug = hash.replace('#case-study/', '');
+    if (PROJECTS.some((item) => item.slug === slug)) {
+      return { page: 'case-study', slug };
+    }
+  }
+  if (hash === '#about') return { page: 'about', slug: null };
+  if (hash === '#contact') return { page: 'contact', slug: null };
+  return { page: 'home', slug: null };
+}
+
 export default function App() {
+  const [route, setRoute] = useState(parseRouteFromHash);
   const [theme, setTheme] = useState(() => {
     const attr = document.documentElement.getAttribute('data-theme');
     if (attr === 'dark' || attr === 'light') return attr;
@@ -42,14 +59,16 @@ export default function App() {
   const [savedSlugs, setSavedSlugs] = useState(() => readStoredArray('savedProjects'));
 
   const [consent, setConsent] = useState(() => readStoredValue('cookieConsent', null));
-  const [cookieDialogOpen, setCookieDialogOpen] = useState(() => !readStoredValue('cookieConsent', null));
+  const [cookieDialogOpen, setCookieDialogOpen] = useState(
+    () => !readStoredValue('cookieConsent', null),
+  );
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try {
       localStorage.setItem('theme', theme);
     } catch {
-      // Storage may be blocked in strict privacy contexts.
+      // Storage unavailable in restricted browser contexts.
     }
   }, [theme]);
 
@@ -57,24 +76,98 @@ export default function App() {
     try {
       localStorage.setItem('savedProjects', JSON.stringify(savedSlugs));
     } catch {
-      // Ignore storage write failure.
+      // Ignore storage write errors.
     }
   }, [savedSlugs]);
+
+  useEffect(() => {
+    function handleHashChange() {
+      setRoute(parseRouteFromHash());
+    }
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  const activeProjectIndex = useMemo(() => {
+    if (route.page !== 'case-study') return -1;
+    return PROJECTS.findIndex((item) => item.slug === route.slug);
+  }, [route]);
+
+  const activeProject =
+    activeProjectIndex >= 0 ? PROJECTS[activeProjectIndex] : null;
+  const nextProject =
+    activeProjectIndex >= 0 && activeProjectIndex + 1 < PROJECTS.length
+      ? PROJECTS[activeProjectIndex + 1]
+      : null;
+
+  useEffect(() => {
+    if (route.page === 'about') {
+      document.title = 'About | Evan Exanes';
+    } else if (route.page === 'contact') {
+      document.title = 'Contact | Evan Exanes';
+    } else if (route.page === 'case-study' && activeProject) {
+      document.title = `${activeProject.title} | Evan Exanes`;
+    } else {
+      document.title = 'Evan Exanes | Web Developer & SEO Specialist';
+    }
+  }, [route.page, activeProject]);
 
   const filteredProjects = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase();
     return PROJECTS.filter((project) => {
       if (showSavedOnly && !savedSlugs.includes(project.slug)) return false;
-      if (!showSavedOnly && activeCategory !== 'All' && project.category !== activeCategory) {
+      if (
+        !showSavedOnly &&
+        activeCategory !== 'All' &&
+        project.category !== activeCategory
+      ) {
         return false;
       }
       if (!needle) return true;
-      const haystack = [project.title, project.summary, project.category, ...project.tags]
+      const haystack = [
+        project.title,
+        project.summary,
+        project.category,
+        ...project.tags,
+      ]
         .join(' ')
         .toLowerCase();
       return haystack.includes(needle);
     });
   }, [activeCategory, searchQuery, showSavedOnly, savedSlugs]);
+
+  function handleNavigate(page, targetHash) {
+    if (page === 'about') {
+      window.location.hash = '#about';
+      setRoute({ page: 'about', slug: null });
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+
+    if (page === 'contact') {
+      window.location.hash = '#contact';
+      setRoute({ page: 'contact', slug: null });
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+
+    const nextHash = targetHash === '#work' ? '#work' : '#home';
+    window.location.hash = nextHash;
+    setRoute({ page: 'home', slug: null });
+    if (nextHash === '#work') {
+      window.requestAnimationFrame(() => {
+        document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }
+
+  function handleSelectProject(slug) {
+    window.location.hash = `#case-study/${slug}`;
+    setRoute({ page: 'case-study', slug });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
 
   function handleToggleTheme() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -112,10 +205,6 @@ export default function App() {
     }
   }
 
-  function handleScrollToWork() {
-    document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
-  }
-
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -126,46 +215,64 @@ export default function App() {
       </a>
 
       <Navbar
-        activePage="home"
-        onNavigate={(_page, hash) => {
-          if (hash === '#work') handleScrollToWork();
-          else window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        activePage={route.page}
+        onNavigate={handleNavigate}
         theme={theme}
         onToggleTheme={handleToggleTheme}
         savedCount={savedSlugs.length}
       />
 
       <main id="main" className="flex-1">
-        <Hero onSeeWork={handleScrollToWork} />
-        <WorkSection
-          projects={filteredProjects}
-          totalCount={PROJECTS.length}
-          activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          showSavedOnly={showSavedOnly}
-          onToggleSavedOnly={setShowSavedOnly}
-          savedSlugs={savedSlugs}
-          onToggleSave={handleToggleSave}
-          onSelectProject={() => {}}
-          onResetFilters={handleResetFilters}
-        />
-        <TestimonialsCarousel />
-        <HandoverSection onNavigate={() => {}} />
-        <CtaBand />
+        {route.page === 'home' && (
+          <>
+            <Hero onSeeWork={() => handleNavigate('home', '#work')} />
+            <WorkSection
+              projects={filteredProjects}
+              totalCount={PROJECTS.length}
+              activeCategory={activeCategory}
+              onCategoryChange={setActiveCategory}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              showSavedOnly={showSavedOnly}
+              onToggleSavedOnly={setShowSavedOnly}
+              savedSlugs={savedSlugs}
+              onToggleSave={handleToggleSave}
+              onSelectProject={handleSelectProject}
+              onResetFilters={handleResetFilters}
+            />
+            <TestimonialsCarousel />
+            <HandoverSection onNavigate={handleNavigate} />
+            <CtaBand />
+          </>
+        )}
+
+        {route.page === 'case-study' && activeProject && (
+          <CaseStudyView
+            project={activeProject}
+            nextProject={nextProject}
+            isSaved={savedSlugs.includes(activeProject.slug)}
+            onToggleSave={handleToggleSave}
+            onBack={() => handleNavigate('home', '#work')}
+            onSelectProject={handleSelectProject}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {route.page === 'about' && <AboutSection onNavigate={handleNavigate} />}
+
+        {route.page === 'contact' && (
+          <ContactSection embedsAllowed={consent === 'allowed'} />
+        )}
       </main>
 
       <Footer
-        onNavigate={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        onSelectProject={() => {}}
+        onNavigate={handleNavigate}
+        onSelectProject={handleSelectProject}
         onOpenCookieSettings={() => setCookieDialogOpen(true)}
       />
 
       <CookieBanner
         isOpen={cookieDialogOpen}
-        embedsAllowed={consent === 'allowed'}
         onAllow={handleAllowConsent}
         onDecline={handleDeclineConsent}
         onClose={() => setCookieDialogOpen(false)}
