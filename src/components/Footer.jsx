@@ -67,7 +67,7 @@ export default function Footer({
                     e.preventDefault();
                     onNavigate('home', '#work');
                   }}
-                  className="inline-flex min-h-11 items-center text-white/80 hover:text-white"
+                  className="inline-flex min-h-11 min-w-11 items-center text-white/80 hover:text-white"
                 >
                   Work
                 </a>
@@ -79,7 +79,7 @@ export default function Footer({
                     e.preventDefault();
                     onNavigate('about');
                   }}
-                  className="inline-flex min-h-11 items-center text-white/80 hover:text-white"
+                  className="inline-flex min-h-11 min-w-11 items-center text-white/80 hover:text-white"
                 >
                   About
                 </a>
@@ -91,7 +91,7 @@ export default function Footer({
                     e.preventDefault();
                     onNavigate('contact');
                   }}
-                  className="inline-flex min-h-11 items-center text-white/80 hover:text-white"
+                  className="inline-flex min-h-11 min-w-11 items-center text-white/80 hover:text-white"
                 >
                   Contact
                 </a>
@@ -100,7 +100,7 @@ export default function Footer({
                 <a
                   href={assetUrl(PROFILE_META.cvPath)}
                   download
-                  className="inline-flex min-h-11 items-center text-white/80 hover:text-white"
+                  className="inline-flex min-h-11 min-w-11 items-center text-white/80 hover:text-white"
                 >
                   Download CV (PDF)
                 </a>

@@ -43,7 +43,6 @@ export default function TestimonialsCarousel() {
                 alt={activeItem.alt}
                 width={240}
                 height={240}
-                loading="lazy"
                 decoding="async"
                 className="h-24 w-24 rounded-full object-cover object-[50%_35%] md:row-span-3 md:h-[240px] md:w-[240px]"
               />

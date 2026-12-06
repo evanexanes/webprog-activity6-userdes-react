@@ -183,7 +183,7 @@ export default function Navbar({
                   aria-expanded={isMenuOpen}
                   aria-controls="mobile-nav-panel"
                   aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium transition-colors lg:hidden ${
+                  className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium transition-colors lg:hidden ${
                     isScrolled
                       ? 'border-white/70 text-white hover:border-white hover:bg-white/15'
                       : 'border-rule text-ink hover:bg-denim-brand/10 hover:text-denim'

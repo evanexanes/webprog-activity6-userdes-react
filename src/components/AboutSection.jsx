@@ -148,7 +148,8 @@ export default function AboutSection({ onNavigate }) {
                           rel="noopener noreferrer"
                           className="inline-flex min-h-11 items-center text-sm font-medium text-denim hover:underline"
                         >
-                          {stat.actionLabel} &nearr;
+                          {stat.actionLabel}{' '}
+                          <span aria-hidden="true">{'\u2197'}</span>
                           <span className="sr-only"> (opens in a new tab)</span>
                         </a>
                       ) : (
@@ -186,17 +187,17 @@ export default function AboutSection({ onNavigate }) {
                   <div className="md:col-span-3">
                     <span className="font-semibold text-slate">{group.label}</span>
                   </div>
-                  <div className="md:col-span-9">
+                  <div className="min-w-0 md:col-span-9">
                     <div
                       className={
                         group.isPrimary
-                          ? 'font-display text-[clamp(1.35rem,2.5vw,1.85rem)] font-semibold leading-[1.35] text-ink'
-                          : 'text-lg font-semibold leading-relaxed text-ink'
+                          ? 'flex flex-wrap items-baseline font-display text-[clamp(1.35rem,2.5vw,1.85rem)] font-semibold leading-[1.35] text-ink'
+                          : 'flex flex-wrap items-baseline text-lg font-semibold leading-relaxed text-ink'
                       }
                     >
                       {group.items.map((item, idx) => (
-                        <span key={item}>
-                          {item}
+                        <span key={item} className="inline-flex items-baseline">
+                          <span>{item}</span>
                           {idx < group.items.length - 1 && (
                             <span
                               aria-hidden="true"
@@ -281,7 +282,7 @@ export default function AboutSection({ onNavigate }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={edu.ariaLabel}
-                      className="underline decoration-rule decoration-2 underline-offset-4 hover:decoration-current"
+                      className="inline-flex min-h-11 items-center underline decoration-rule decoration-2 underline-offset-4 hover:decoration-current"
                     >
                       {edu.school}
                     </a>
@@ -321,7 +322,9 @@ export default function AboutSection({ onNavigate }) {
                   </span>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="text-sm font-semibold text-denim">Verify &nearr;</span>
+                  <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-denim">
+                    Verify <span aria-hidden="true">{'\u2197'}</span>
+                  </span>
                   <span className="text-sm text-slate">
                     The issuer&apos;s own record, on Credly or LinkedIn. 13 of the 33.
                   </span>
@@ -450,7 +453,7 @@ export default function AboutSection({ onNavigate }) {
                                   aria-label={`Verify ${item.title} on issuer site (opens in a new tab)`}
                                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2.5 text-sm font-semibold text-denim hover:bg-denim-brand/10 hover:underline"
                                 >
-                                  Verify <span aria-hidden="true">&nearr;</span>
+                                  Verify <span aria-hidden="true">{'\u2197'}</span>
                                 </a>
                               )}
                             </span>

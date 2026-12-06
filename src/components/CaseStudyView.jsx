@@ -1,4 +1,3 @@
-import { assetUrl } from '../utils/assetUrl';
 import CtaBand from './CtaBand';
 import {
   BookmarkIcon,
@@ -39,7 +38,7 @@ export default function CaseStudyView({
                     e.preventDefault();
                     onNavigate('home');
                   }}
-                  className="inline-flex min-h-11 items-center text-denim hover:underline"
+                  className="inline-flex min-h-11 min-w-11 items-center text-denim hover:underline"
                 >
                   Home
                 </a>
@@ -52,7 +51,7 @@ export default function CaseStudyView({
                     e.preventDefault();
                     onBack();
                   }}
-                  className="inline-flex min-h-11 items-center text-denim hover:underline"
+                  className="inline-flex min-h-11 min-w-11 items-center text-denim hover:underline"
                 >
                   Work
                 </a>
